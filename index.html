@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nobody Taught You — Independent Strategy Backtests</title>
+<meta name="description" content="Send the rules of any trading strategy. Get an honest, pre-registered backtest with costs, a luck check and a clear verdict. Optional strategy improvement, verified on untouched data.">
+<meta name="theme-color" content="#121311">
+<meta property="og:title" content="Test it before you trade it · Nobody Taught You">
+<meta property="og:description" content="Honest, pre-registered backtests of any trading strategy. Costs included, a luck check, and a clear verdict.">
+<meta property="og:image" content="https://fahi1011.github.io/nobodytaughtyou/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121311'/%3E%3Cpath d='M5 10 L11 9 L15 14 L20 13 L27 24' fill='none' stroke='%23e2533a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f2eee6; --paper2:#e8e2d6; --ink:#121311; --ink2:#45463f; --mute:#8b887e;
+  --green:#1d8a4e; --green2:#35c27a; --red:#e2533a; --red2:#ff7a5f; --line:rgba(18,19,17,.12); --dline:rgba(242,238,230,.12);
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter Tight',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:22px; --ease:cubic-bezier(.2,.7,.1,1); --ease2:cubic-bezier(.76,0,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.laster{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{width:min(1240px,92vw);margin:0 auto}
+em{font-style:italic;font-family:var(--serif);font-weight:300;color:var(--red)}
+.mono{font-family:var(--mono)}
+::selection{background:var(--ink);color:var(--paper)}
+body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:300;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* preloader */
+#laster{position:fixed;inset:0;z-index:500;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:transform 1s var(--ease2) .15s}
+#laster.ut{transform:translateY(-100%)}
+#laster .boks{font-family:var(--mono);font-size:14px;color:#9b988e;width:min(420px,84vw)}
+#laster .boks div{opacity:0;animation:fade .3s ease forwards}
+#laster .boks div:nth-child(2){animation-delay:.35s}#laster .boks div:nth-child(3){animation-delay:.7s}
+#laster .boks b{color:var(--paper);font-weight:600}
+#laster .tall{display:flex;align-items:baseline;gap:22px;margin-top:26px;font-family:var(--serif);font-weight:300;font-size:min(22vw,120px);line-height:.9;opacity:0;animation:fade .5s ease 1s forwards}
+#laster .tall s{color:#5a5850;text-decoration-color:var(--red);text-decoration-thickness:4px}
+#laster .tall span{color:var(--red2)}
+@keyframes fade{to{opacity:1}}
+
+/* cursor */
+.cur,.cur2{position:fixed;left:0;top:0;pointer-events:none;z-index:400;border-radius:50%;transform:translate(-50%,-50%)}
+.cur{width:7px;height:7px;background:var(--red)}
+.cur2{width:38px;height:38px;border:1px solid rgba(226,83,58,.5);transition:width .35s var(--ease),height .35s var(--ease),background .35s;display:grid;place-items:center;font:600 10px var(--sans);letter-spacing:.12em;color:#fff}
+.cur2 span{opacity:0;transition:opacity .2s}
+.cur2.stor{width:88px;height:88px;background:var(--red);border-color:var(--red)}
+.cur2.stor span{opacity:1}
+.cur2.lenke{width:58px;height:58px;border-color:var(--red)}
+@media (hover:none),(pointer:coarse){.cur,.cur2{display:none}}
+
+.forslag{background:#2a2418;color:#e7d9a8;font-size:13px;text-align:center;padding:8px 16px}
+.forslag b{color:#fff}
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--red);width:100%;transform-origin:left;transform:scaleX(0);z-index:220}
+
+/* nav */
+nav{position:sticky;top:0;z-index:200;transition:transform .6s var(--ease),background .3s}
+nav.skjul{transform:translateY(-100%)}
+nav.fast{background:rgba(242,238,230,.84);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.logo svg{width:36px;height:36px;flex:none}
+.logo small{display:block;font:500 10px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.menu{display:flex;gap:4px;font-size:15px;color:var(--ink2);background:rgba(18,19,17,.05);padding:5px;border-radius:100px}
+.menu a{padding:9px 17px;border-radius:100px;transition:all .3s}
+.menu a:hover{background:var(--ink);color:var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:100px;padding:15px 26px;font-weight:500;font-size:15px;transition:background .35s var(--ease),color .35s,border-color .35s;cursor:pointer;border:0;font-family:var(--sans)}
+.btn svg{width:18px;height:18px;transition:transform .35s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn-ink{background:var(--ink);color:var(--paper)}.btn-ink:hover{background:var(--red)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--ink)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--ink)}
+.btn-lys{background:var(--paper);color:var(--ink)}.btn-lys:hover{background:var(--red2);color:#fff}
+.burger{display:none;width:48px;height:48px;border-radius:50%;background:var(--ink);position:relative;z-index:210}
+.burger i{position:absolute;left:15px;right:15px;height:1.6px;background:var(--paper);transition:transform .4s var(--ease)}
+.burger i:first-child{top:20px}.burger i:last-child{top:27px}
+.mopen .burger i:first-child{transform:translateY(3.5px) rotate(45deg)}
+.mopen .burger i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+#mmeny{position:fixed;inset:0;z-index:190;background:var(--ink);color:var(--paper);padding:150px 7vw 40px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at calc(100% - 50px) 50px);transition:clip-path .8s var(--ease2)}
+.mopen #mmeny{clip-path:circle(150% at calc(100% - 50px) 50px)}
+#mmeny a.st{display:block;font-family:var(--serif);font-weight:300;font-size:42px;line-height:1.25;border-bottom:1px solid #2b2c28;padding:8px 0}
+#mmeny a.st span{font:500 12px var(--mono);color:var(--red2);margin-right:14px;vertical-align:middle}
+
+/* hero */
+.hero{padding:46px 0 70px;position:relative}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:500}
+.puls{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(226,83,58,.6);animation:puls 2.2s infinite}
+@keyframes puls{70%{box-shadow:0 0 0 12px rgba(226,83,58,0)}100%{box-shadow:0 0 0 0 rgba(226,83,58,0)}}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(50px,7.4vw,112px);line-height:.94;letter-spacing:-.04em;margin:24px 0 28px}
+.l{display:block;overflow:hidden;padding:.06em 0 .12em;margin:-.06em 0 -.12em}
+.l>span{display:inline-block;transform:translateY(110%) rotate(4deg);transform-origin:left bottom;transition:transform 1.2s var(--ease)}
+.klar .l>span{transform:none}
+.klar .l:nth-child(2)>span{transition-delay:.1s}.klar .l:nth-child(3)>span{transition-delay:.2s}
+.lead{font-size:20px;line-height:1.55;color:var(--ink2);max-width:520px}
+.cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+
+.kort{position:relative;background:var(--ink);color:var(--paper);border-radius:28px;padding:30px 30px 26px;box-shadow:0 50px 90px -40px rgba(0,0,0,.55);opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease) .3s,transform 1.2s var(--ease) .3s}
+.klar .kort{opacity:1;transform:none}
+.kort .topp{display:flex;justify-content:space-between;padding-right:72px;font:500 12px var(--mono);color:#8f8c82;letter-spacing:.06em}
+.kort .pastand{display:flex;align-items:flex-end;gap:26px;margin:18px 0 6px}
+.kort .pastand div small{display:block;font:500 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#8f8c82;margin-bottom:4px}
+.kort .stor{font-family:var(--serif);font-weight:300;font-size:76px;line-height:.9;letter-spacing:-.03em}
+.kort s{color:#5d5b53;text-decoration-color:var(--red);text-decoration-thickness:4px}
+.kort .rod{color:var(--red2)}
+.kort svg.graf{width:100%;height:auto;margin-top:16px;overflow:visible}
+.graf .linje{fill:none;stroke:var(--red2);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 2.6s var(--ease) .9s}
+.klar .graf .linje{stroke-dashoffset:0}
+.graf .fyll{fill:url(#gr);opacity:0;transition:opacity 1s ease 2.6s}.klar .graf .fyll{opacity:1}
+.graf .null{stroke:#3a3b36;stroke-dasharray:4 5}
+.graf text{font:500 11px var(--mono);fill:#7d7a71}
+.kort .bunn{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:500 13px var(--mono);color:#a9a69c}
+.chip{display:inline-flex;align-items:center;gap:7px;font:600 11px var(--mono);letter-spacing:.1em;padding:6px 11px;border-radius:100px}
+.chip.fail{background:rgba(226,83,58,.14);color:var(--red2)}
+.chip.pass{background:rgba(53,194,122,.14);color:var(--green2)}
+.chip.mix{background:rgba(230,190,90,.15);color:#e6be5a}
+.lyspaper .chip.fail{background:rgba(226,83,58,.12);color:var(--red)}
+.lyspaper .chip.pass{background:rgba(29,138,78,.12);color:var(--green)}
+.lyspaper .chip.mix{background:rgba(180,130,20,.13);color:#9a6f0c}
+.stempel{position:absolute;right:-44px;top:-54px;width:128px;height:128px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 20px 40px -15px rgba(0,0,0,.3);z-index:2;color:var(--ink)}
+.stempel svg{position:absolute;inset:8px;animation:spin 26s linear infinite}
+.stempel b{font-family:var(--serif);font-size:15px;font-weight:600;text-align:center;line-height:1.1}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.fakta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:80px;border-top:1px solid var(--line)}
+.fakta div{padding:22px 20px 0 0}
+.fakta div+div{padding-left:22px;border-left:1px solid var(--line)}
+.fakta dt{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.fakta dd{font-family:var(--serif);font-size:26px;margin-top:4px}
+
+/* marquee */
+.band{background:var(--ink);color:var(--paper);overflow:hidden;padding:18px 0;border-block:1px solid #000}
+.band .spor{display:flex;gap:48px;width:max-content;animation:rull 48s linear infinite;font-family:var(--serif);font-size:24px;font-weight:300;white-space:nowrap;align-items:center}
+.band .spor span{display:inline-flex;align-items:center;gap:14px}
+@keyframes rull{to{transform:translateX(-50%)}}
+
+section{padding:120px 0}
+.seksjonstopp{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:56px}
+.etikett{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:16px;display:block}
+h2{font-family:var(--serif);font-weight:300;font-size:clamp(38px,5vw,68px);line-height:1;letter-spacing:-.03em}
+.seksjonstopp p{max-width:420px;color:var(--ink2)}
+.vis{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.vis.inn{opacity:1;transform:none}
+
+/* track record */
+.mork{background:var(--ink);color:var(--paper)}
+.mork .seksjonstopp p{color:#a9a69c}
+.mork .etikett{color:var(--red2)}
+.logg{border-top:1px solid var(--dline)}
+.rad{display:grid;grid-template-columns:44px 1.5fr 1fr 1.6fr 120px;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--dline);transition:background .4s,padding .4s var(--ease)}
+.rad:hover{background:rgba(242,238,230,.035);padding-left:14px;padding-right:14px}
+.rad .nr{font:500 12px var(--mono);color:#6d6b63}
+.rad h3{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.2}
+.rad .mkt{font:500 13px var(--mono);color:#8f8c82}
+.rad .res{font-size:15px;color:#cfcabe}
+.rad .res b{font-family:var(--mono);font-weight:600;color:var(--paper)}
+.rad .v{text-align:right}
+.oppsum{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.oppsum div{border:1px solid var(--dline);border-radius:var(--r);padding:26px}
+.oppsum b{display:block;font-family:var(--serif);font-weight:300;font-size:56px;line-height:1;letter-spacing:-.03em}
+.oppsum span{color:#a9a69c;font-size:15px}
+.fotnote{font-size:13px;color:#7d7a71;margin-top:22px;max-width:760px}
+
+/* process */
+.prosess{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px}
+.prosess .klistre{position:sticky;top:120px;align-self:start}
+.prosess .klistre p{color:var(--ink2);margin-top:22px;max-width:380px}
+.steg{border-top:1px solid var(--line);padding:34px 0;display:grid;grid-template-columns:80px 1fr;gap:20px}
+.steg:last-child{border-bottom:1px solid var(--line)}
+.steg .n{font-family:var(--serif);font-weight:300;font-size:44px;line-height:1;color:var(--red)}
+.steg h3{font-family:var(--serif);font-weight:400;font-size:27px;letter-spacing:-.01em;margin-bottom:8px}
+.steg p{color:var(--ink2)}
+.steg .smaa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.steg .smaa span{font:500 12px var(--mono);border:1px solid var(--line);padding:5px 10px;border-radius:100px;color:var(--ink2)}
+
+/* report */
+.rapport{background:var(--paper2)}
+.rapport .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}
+.rapport ul{list-style:none;margin:28px 0 34px}
+.rapport li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;color:var(--ink2)}
+.rapport li b{color:var(--ink);font-weight:600}
+.rapport li i{font:500 12px var(--mono);color:var(--red);font-style:normal;padding-top:4px;min-width:26px}
+.vifte{position:relative;height:600px}
+.vifte img{position:absolute;width:56%;border-radius:10px;box-shadow:0 30px 60px -25px rgba(0,0,0,.4);border:1px solid var(--line);transition:transform .9s var(--ease)}
+.vifte img:nth-child(1){left:2%;top:60px;transform:rotate(-7deg)}
+.vifte img:nth-child(2){left:22%;top:20px;transform:rotate(1deg);z-index:2}
+.vifte img:nth-child(3){left:42%;top:70px;transform:rotate(8deg);z-index:1}
+.vifte:hover img:nth-child(1){transform:rotate(-11deg) translateX(-30px)}
+.vifte:hover img:nth-child(3){transform:rotate(12deg) translateX(30px)}
+
+/* services */
+.tjenester{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tj{border:1px solid var(--line);border-radius:28px;padding:34px 30px;display:flex;flex-direction:column;background:var(--paper);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.tj:hover{transform:translateY(-6px);box-shadow:0 40px 70px -40px rgba(0,0,0,.35)}
+.tj .hode{display:flex;justify-content:space-between;align-items:center}
+.tj h3{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.01em}
+.tj .merke{font:600 11px var(--mono);letter-spacing:.1em;padding:6px 11px;border-radius:100px;background:var(--ink);color:var(--paper)}
+.tj .pris{font-family:var(--serif);font-weight:300;font-size:70px;line-height:1;letter-spacing:-.04em;margin:22px 0 6px}
+.tj .pris small{font:500 14px var(--sans);letter-spacing:0;color:var(--mute);margin-left:6px}
+.tj .kort-tekst{color:var(--ink2);min-height:78px}
+.tj ul{list-style:none;margin:22px 0 30px;flex:1}
+.tj li{padding:10px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:10px}
+.tj li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);margin-top:9px;flex:none}
+.tj li.nei{color:var(--mute)}.tj li.nei:before{background:var(--mute)}
+.tj .btn{justify-content:center}
+.tj.hoved{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tj.hoved .merke{background:var(--red);color:#fff}
+.tj.hoved .kort-tekst{color:#b4b0a5}.tj.hoved li{border-color:var(--dline)}
+.tj.hoved .pris small{color:#8f8c82}
+.tj.forb{background:linear-gradient(160deg,#fbf3e9,#f2e3d2);border-color:rgba(226,83,58,.35)}
+.tj.forb .merke{background:var(--red);color:#fff}
+.tj.forb li:before{background:var(--red)}
+
+/* improvement */
+.forbedring{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;margin-top:110px;padding-top:90px;border-top:1px solid var(--line)}
+.forbedring p{color:var(--ink2);margin-top:20px}
+.forbedring .advarsel{margin-top:24px;padding:18px 20px;border-left:3px solid var(--red);background:rgba(226,83,58,.06);border-radius:0 12px 12px 0;font-size:15px;color:var(--ink2)}
+.tidslinje{background:var(--ink);color:var(--paper);border-radius:28px;padding:34px}
+.tidslinje h4{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8f8c82;margin-bottom:22px}
+.tl-bar{display:flex;height:64px;border-radius:12px;overflow:hidden;font:600 12px var(--mono)}
+.tl-bar div{display:grid;place-items:center;text-align:center;line-height:1.3}
+.tl-a{flex:65;background:#2a2b27;color:#cfcabe}
+.tl-b{flex:35;background:repeating-linear-gradient(135deg,var(--red) 0 10px,#c94630 10px 20px);color:#fff}
+.tl-akse{display:grid;grid-template-columns:65fr 35fr;font:500 11px var(--mono);color:#6d6b63;margin-top:8px}
+.tl-steg{margin-top:28px;display:grid;gap:14px}
+.tl-steg div{display:flex;gap:14px;font-size:15px;color:#cfcabe}
+.tl-steg b{font-family:var(--mono);color:var(--red2);font-weight:600;min-width:22px}
+.utfall{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.utfall div{border:1px solid var(--dline);border-radius:14px;padding:16px;font-size:14px;color:#b4b0a5}
+.utfall div b{display:block;color:var(--paper);font-family:var(--serif);font-weight:400;font-size:18px;margin-bottom:4px}
+
+/* principles */
+.prinsipper{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.pr{border-top:2px solid var(--ink);padding-top:22px}
+.pr .ikon{width:44px;height:44px;border-radius:12px;background:var(--ink);display:grid;place-items:center;margin-bottom:18px}
+.pr .ikon svg{width:20px;height:20px;stroke:var(--paper);fill:none;stroke-width:1.8}
+.pr h3{font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:8px;line-height:1.2}
+.pr p{color:var(--ink2);font-size:15px}
+.ikke{margin-top:70px;display:grid;grid-template-columns:.7fr 1.3fr;gap:60px;padding:44px;border-radius:28px;background:var(--paper2)}
+.ikke h3{font-family:var(--serif);font-weight:300;font-size:38px;line-height:1.05;letter-spacing:-.02em}
+.ikke ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 30px}
+.ikke li{display:flex;gap:12px;color:var(--ink2);font-size:15px}
+.ikke li:before{content:"✕";color:var(--red);font-weight:700}
+
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px}
+details{border-top:1px solid var(--line);padding:24px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;font-family:var(--serif);font-size:22px;font-weight:400}
+summary::-webkit-details-marker{display:none}
+summary i{font-style:normal;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:transform .4s var(--ease),background .3s}
+details[open] summary i{transform:rotate(45deg);background:var(--ink);color:var(--paper)}
+details p{color:var(--ink2);margin-top:14px;max-width:640px}
+
+/* order */
+.bestill{background:var(--ink);color:var(--paper);border-radius:36px;padding:70px;display:grid;grid-template-columns:.85fr 1.15fr;gap:70px}
+.bestill .venstre p{color:#a9a69c;margin-top:20px}
+.bestill .venstre ol{list-style:none;margin-top:34px;display:grid;gap:16px;counter-reset:s}
+.bestill .venstre li{counter-increment:s;display:flex;gap:14px;color:#cfcabe;font-size:15px}
+.bestill .venstre li:before{content:counter(s,decimal-leading-zero);font:600 12px var(--mono);color:var(--red2);padding-top:3px}
+form{display:grid;gap:18px}
+.valg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.valg label{border:1px solid var(--dline);border-radius:16px;padding:16px;cursor:pointer;transition:border-color .3s,background .3s}
+.valg input{position:absolute;opacity:0;pointer-events:none}
+.valg b{display:block;font-family:var(--serif);font-weight:400;font-size:18px}
+.valg span{font:500 13px var(--mono);color:#8f8c82}
+.valg label:has(input:checked){border-color:var(--red2);background:rgba(226,83,58,.1)}
+.felt label{display:block;font-size:13px;color:#8f8c82;margin-bottom:7px;letter-spacing:.02em}
+.felt input,.felt textarea{width:100%;background:rgba(242,238,230,.05);border:1px solid var(--dline);border-radius:14px;color:var(--paper);padding:15px 16px;font:inherit;font-size:16px;transition:border-color .3s}
+.felt input:focus,.felt textarea:focus{outline:none;border-color:var(--red2)}
+.felt textarea{min-height:130px;resize:vertical}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.samtykke{display:flex;gap:12px;font-size:14px;color:#a9a69c;align-items:flex-start}
+.samtykke input{margin-top:4px;accent-color:var(--red)}
+.liten{font-size:13px;color:#7d7a71}
+
+footer{padding:70px 0 50px}
+footer .in{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:40px}
+footer p{font-size:13px;color:var(--mute);max-width:640px}
+.stor-logo{font-family:var(--serif);font-weight:300;font-size:clamp(60px,12vw,190px);letter-spacing:-.05em;line-height:.85;margin-top:60px;color:var(--ink)}
+.stor-logo em{color:var(--red)}
+
+
+
+/* dm */
+.dmkort{display:grid;gap:18px;align-content:start}
+.mal{background:rgba(242,238,230,.05);border:1px solid var(--dline);border-radius:16px;padding:20px;font:400 14px/1.7 var(--mono);color:#cfcabe;white-space:pre-wrap}
+.lys .mal{background:var(--paper);border-color:var(--line);color:var(--ink2)}
+.knapper{display:flex;gap:10px;flex-wrap:wrap}
+.kopiert{font-size:13px;color:var(--green2);opacity:0;transition:opacity .3s;align-self:center}
+.kopiert.ja{opacity:1}
+.lys .kopiert{color:var(--green)}
+.tt{width:18px;height:18px}
+/* ask */
+.spor-boks{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;background:var(--paper2);border-radius:36px;padding:64px}
+.spor-boks p.ingress{color:var(--ink2);margin-top:20px;max-width:420px}
+.lover{list-style:none;margin-top:30px;display:grid;gap:12px}
+.lover li{display:flex;gap:12px;font-size:15px;color:var(--ink2)}
+.lover li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:8px;flex:none}
+.emner{display:flex;flex-wrap:wrap;gap:8px}
+.emner label{cursor:pointer}
+.emner input{position:absolute;opacity:0;pointer-events:none}
+.emner span{display:inline-block;border:1px solid var(--line);border-radius:100px;padding:9px 15px;font-size:14px;color:var(--ink2);transition:all .3s;background:var(--paper)}
+.emner label:has(input:checked) span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lysfelt label.tit{display:block;font-size:13px;color:var(--mute);margin-bottom:7px}
+.lysfelt input,.lysfelt textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:15px 16px;font:inherit;font-size:16px;transition:border-color .3s}
+.lysfelt input:focus,.lysfelt textarea:focus{outline:none;border-color:var(--ink)}
+.lysfelt textarea{min-height:150px;resize:vertical}
+.takk{display:none;padding:18px 20px;border-radius:14px;background:rgba(29,138,78,.1);color:var(--green);font-size:15px}
+.sendt .takk{display:block}.sendt .skjul-sendt{display:none}
+.flytknapp{position:fixed;right:24px;bottom:24px;z-index:150;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:100px;padding:14px 20px 14px 16px;font-size:15px;font-weight:500;box-shadow:0 20px 40px -15px rgba(0,0,0,.45);transform:translateY(120px);transition:transform .6s var(--ease),background .3s}
+.flytknapp.vis-knapp{transform:none}.flytknapp:hover{background:var(--red)}
+.flytknapp i{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-style:normal;font-family:var(--serif);font-size:17px}
+@media(max-width:1000px){.spor-boks{grid-template-columns:1fr;gap:36px;padding:36px 22px;border-radius:28px}.flytknapp{right:14px;bottom:14px}}
+@media(max-width:1000px){
+  .menu,.navh .btn{display:none}.burger{display:block}
+  .hero .grid,.prosess,.rapport .grid,.forbedring,.faq,.bestill,.ikke{grid-template-columns:1fr;gap:44px}
+  .prosess .klistre{position:static}
+  .tjenester,.prinsipper,.oppsum{grid-template-columns:1fr}
+  .fakta{grid-template-columns:1fr 1fr}.fakta div:nth-child(3){border-left:0;padding-left:0}
+  .rad{grid-template-columns:1fr auto;gap:6px 16px}.rad .nr{display:none}.rad .mkt,.rad .res{grid-column:1}.rad .v{grid-row:1;grid-column:2}
+  .seksjonstopp{flex-direction:column;align-items:flex-start}
+  .vifte{height:440px}.stempel{right:-8px;top:-50px;width:100px;height:100px}
+  .bestill{padding:40px 24px;border-radius:28px}.valg,.to,.ikke ul{grid-template-columns:1fr}
+  section{padding:84px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.l>span,.vis,.kort{transform:none!important;opacity:1!important}.graf .linje{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body class="laster">
+
+<div id="laster" aria-hidden="true"><div>
+  <div class="boks"><div>&gt; loading 1,691 trading days of QQQ…</div><div>&gt; applying costs: 0.02% per round trip</div><div>&gt; <b>677 trades tested</b></div></div>
+  <div class="tall"><s>91%</s><span>40%</span></div>
+</div></div>
+
+<div class="cur"></div><div class="cur2"><span>OPEN</span></div>
+<div id="prog"></div>
+<a href="#ask" class="flytknapp" id="flyt"><i>?</i>Ask me anything</a>
+
+<nav id="nav"><div class="wrap in">
+  <a href="#" class="logo">
+    <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#121311"/><path d="M6 11 L12 10 L17 16 L22 15 L30 27" fill="none" stroke="#e2533a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Nobody Taught You<small>Strategy backtests</small></span>
+  </a>
+  <div class="menu"><a href="#tests">Tests</a><a href="#how">How it works</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="#ask">Ask</a></div>
+  <div class="navh"><a href="#order" class="btn btn-ink">Test my strategy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="burger" aria-label="Menu"><i></i><i></i></button></div>
+</div></nav>
+<div id="mmeny"><div><a class="st" href="#tests"><span>01</span>Tests</a><a class="st" href="#how"><span>02</span>How it works</a><a class="st" href="#services"><span>03</span>Services</a><a class="st" href="#faq"><span>04</span>FAQ</a><a class="st" href="#ask"><span>05</span>Ask a question</a><a class="st" href="#order"><span>06</span>Order</a></div><p class="liten">Not financial advice. Historical tests only.</p></div>
+
+<header class="hero"><div class="wrap">
+  <div class="grid">
+    <div>
+      <span class="kicker"><i class="puls"></i>Independent strategy backtests</span>
+      <h1><span class="l"><span>Most strategies</span></span><span class="l"><span>fail. Find out</span></span><span class="l"><span><em>before</em> you do.</span></span></h1>
+      <p class="lead">Send me the rules of any trading strategy. I test them on years of real market data, with costs, and send you an honest report with a clear verdict. If it can be improved, I can test that too.</p>
+      <div class="cta">
+        <a href="#order" class="btn btn-red">Get my strategy tested <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="sample-report.pdf" class="btn btn-ghost" data-cur="OPEN">See a sample report</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="kort">
+        <div class="topp"><span>CASE 001 · QQQ 5-MIN · 2020–2026</span><span>$10,000 START</span></div>
+        <div class="pastand">
+          <div><small>Claimed win rate</small><div class="stor"><s>91%</s></div></div>
+          <div><small>Real win rate</small><div class="stor rod">40%</div></div>
+        </div>
+        <svg class="graf" viewBox="0 -10 600 285" aria-label="Account value fell from $10,000 to $8,231">
+          <defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7a5f" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a5f" stop-opacity="0"/></linearGradient></defs>
+          <line class="null" x1="0" x2="600" y1="123.8" y2="123.8"/>
+          <text x="0" y="114">$10,000</text>
+          <path class="fyll" d="M0.0,124.4 L5.0,133.4 L10.1,121.8 L15.1,59.4 L20.2,34.3 L25.2,14.6 L30.3,20.5 L35.3,25.9 L40.3,34.4 L45.4,20.4 L50.4,22.1 L55.5,34.6 L60.5,37.4 L65.5,41.6 L70.6,37.1 L75.6,32.3 L80.7,37.2 L85.7,42.4 L90.8,31.0 L95.8,33.6 L100.8,43.6 L105.9,43.0 L110.9,53.7 L116.0,62.6 L121.0,69.9 L126.1,73.0 L131.1,76.3 L136.1,77.5 L141.2,83.3 L146.2,83.9 L151.3,93.2 L156.3,86.0 L161.3,92.2 L166.4,92.3 L171.4,91.8 L176.5,94.9 L181.5,114.5 L186.6,114.6 L191.6,111.3 L196.6,114.2 L201.7,128.2 L206.7,130.6 L211.8,151.8 L216.8,178.2 L221.8,159.7 L226.9,166.7 L231.9,161.1 L237.0,166.0 L242.0,158.2 L247.1,148.6 L252.1,157.6 L257.1,162.1 L262.2,166.6 L267.2,163.3 L272.3,178.6 L277.3,177.5 L282.4,179.1 L287.4,173.4 L292.4,168.7 L297.5,164.8 L302.5,170.4 L307.6,176.6 L312.6,178.7 L317.6,179.8 L322.7,182.0 L327.7,191.5 L332.8,196.1 L337.8,190.2 L342.9,189.7 L347.9,180.5 L352.9,196.8 L358.0,191.9 L363.0,198.5 L368.1,197.7 L373.1,198.1 L378.2,200.8 L383.2,203.4 L388.2,212.6 L393.3,212.5 L398.3,219.5 L403.4,215.1 L408.4,222.9 L413.4,219.4 L418.5,221.9 L423.5,232.3 L428.6,224.5 L433.6,225.1 L438.7,227.3 L443.7,210.3 L448.7,212.2 L453.8,210.3 L458.8,200.0 L463.9,207.0 L468.9,198.6 L473.9,190.0 L479.0,221.6 L484.0,198.1 L489.1,191.7 L494.1,189.1 L499.2,193.6 L504.2,201.7 L509.2,204.0 L514.3,205.2 L519.3,205.6 L524.4,204.6 L529.4,194.2 L534.5,199.5 L539.5,203.5 L544.5,201.5 L549.6,208.8 L554.6,209.9 L559.7,217.5 L564.7,226.7 L569.7,226.5 L574.8,234.2 L579.8,240.2 L584.9,234.1 L589.9,228.9 L595.0,227.9 L600.0,233.3 L600,275 L0,275 Z"/>
+          <path class="linje" d="M0.0,124.4 L5.0,133.4 L10.1,121.8 L15.1,59.4 L20.2,34.3 L25.2,14.6 L30.3,20.5 L35.3,25.9 L40.3,34.4 L45.4,20.4 L50.4,22.1 L55.5,34.6 L60.5,37.4 L65.5,41.6 L70.6,37.1 L75.6,32.3 L80.7,37.2 L85.7,42.4 L90.8,31.0 L95.8,33.6 L100.8,43.6 L105.9,43.0 L110.9,53.7 L116.0,62.6 L121.0,69.9 L126.1,73.0 L131.1,76.3 L136.1,77.5 L141.2,83.3 L146.2,83.9 L151.3,93.2 L156.3,86.0 L161.3,92.2 L166.4,92.3 L171.4,91.8 L176.5,94.9 L181.5,114.5 L186.6,114.6 L191.6,111.3 L196.6,114.2 L201.7,128.2 L206.7,130.6 L211.8,151.8 L216.8,178.2 L221.8,159.7 L226.9,166.7 L231.9,161.1 L237.0,166.0 L242.0,158.2 L247.1,148.6 L252.1,157.6 L257.1,162.1 L262.2,166.6 L267.2,163.3 L272.3,178.6 L277.3,177.5 L282.4,179.1 L287.4,173.4 L292.4,168.7 L297.5,164.8 L302.5,170.4 L307.6,176.6 L312.6,178.7 L317.6,179.8 L322.7,182.0 L327.7,191.5 L332.8,196.1 L337.8,190.2 L342.9,189.7 L347.9,180.5 L352.9,196.8 L358.0,191.9 L363.0,198.5 L368.1,197.7 L373.1,198.1 L378.2,200.8 L383.2,203.4 L388.2,212.6 L393.3,212.5 L398.3,219.5 L403.4,215.1 L408.4,222.9 L413.4,219.4 L418.5,221.9 L423.5,232.3 L428.6,224.5 L433.6,225.1 L438.7,227.3 L443.7,210.3 L448.7,212.2 L453.8,210.3 L458.8,200.0 L463.9,207.0 L468.9,198.6 L473.9,190.0 L479.0,221.6 L484.0,198.1 L489.1,191.7 L494.1,189.1 L499.2,193.6 L504.2,201.7 L509.2,204.0 L514.3,205.2 L519.3,205.6 L524.4,204.6 L529.4,194.2 L534.5,199.5 L539.5,203.5 L544.5,201.5 L549.6,208.8 L554.6,209.9 L559.7,217.5 L564.7,226.7 L569.7,226.5 L574.8,234.2 L579.8,240.2 L584.9,234.1 L589.9,228.9 L595.0,227.9 L600.0,233.3"/>
+          <text x="600" y="262" text-anchor="end" style="fill:#ff7a5f">$8,231</text>
+        </svg>
+        <div class="bunn"><span>677 trades · costs included</span><span class="chip fail">● FAILED</span></div>
+      </div>
+      <div class="stempel"><svg viewBox="0 0 100 100"><defs><path id="sirkel" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text style="font:600 9.4px 'JetBrains Mono',monospace;letter-spacing:2.6px;fill:#121311"><textPath href="#sirkel">PRE-REGISTERED · NO LOOK-AHEAD · </textPath></text></svg><b>Honest<br>results</b></div>
+    </div>
+  </div>
+  <dl class="fakta">
+    <div><dt>Every test</dt><dd>Pre-registered</dd></div>
+    <div><dt>Costs</dt><dd>Always included</dd></div>
+    <div><dt>Luck check</dt><dd>Random-direction placebo</dd></div>
+    <div><dt>Strategies I sell</dt><dd>None</dd></div>
+  </dl>
+</div></header>
+
+<div class="band" aria-hidden="true"><div class="spor">
+  <span>“91% win rate” <i class="chip fail">FAILED</i></span><span>First-candle momentum <i class="chip fail">FAILED</i></span><span>10 AM ICT model <i class="chip fail">FAILED</i></span><span>Copy the big investors <i class="chip fail">FAILED</i></span><span>200-day trend rule <i class="chip mix">TRADE-OFF</i></span><span>Month-end rebalancing <i class="chip pass">PASSED</i></span><span>“AI finds similar trades” <i class="chip fail">FAILED</i></span><span>Fed-day drift <i class="chip fail">FAILED</i></span>
+  <span>“91% win rate” <i class="chip fail">FAILED</i></span><span>First-candle momentum <i class="chip fail">FAILED</i></span><span>10 AM ICT model <i class="chip fail">FAILED</i></span><span>Copy the big investors <i class="chip fail">FAILED</i></span><span>200-day trend rule <i class="chip mix">TRADE-OFF</i></span><span>Month-end rebalancing <i class="chip pass">PASSED</i></span><span>“AI finds similar trades” <i class="chip fail">FAILED</i></span><span>Fed-day drift <i class="chip fail">FAILED</i></span>
+</div></div>
+
+<section class="mork" id="tests"><div class="wrap">
+  <div class="seksjonstopp vis"><div><span class="etikett">Track record</span><h2>Claims I've tested.<br><em>Most didn't survive.</em></h2></div><p>Every one of these was written down before the result was seen. Same method you get: exact rules, real costs, a luck check and a verdict.</p></div>
+  <div class="logg">
+    <div class="rad vis"><span class="nr">01</span><h3>“91% win rate” range fade</h3><span class="mkt">QQQ · 5-min · 2020–26</span><span class="res">Real win rate <b>40%</b> over 677 trades. $10,000 became <b>$8,231</b>.</span><span class="v"><span class="chip fail">FAILED</span></span></div>
+    <div class="rad vis"><span class="nr">02</span><h3>First-candle momentum</h3><span class="mkt">QQQ · 5-min · 2020–25</span><span class="res">Edge <b>0.02%</b> per trade before costs. Costs ate all of it.</span><span class="v"><span class="chip fail">FAILED</span></span></div>
+    <div class="rad vis"><span class="nr">03</span><h3>10 AM ICT-style model</h3><span class="mkt">Nasdaq futures · intraday</span><span class="res"><b>−0.42R</b> per trade over 763 trades. 0 of 14 half-years positive.</span><span class="v"><span class="chip fail">FAILED</span></span></div>
+    <div class="rad vis"><span class="nr">04</span><h3>Copy the big investors (13F)</h3><span class="mkt">US stocks · quarterly</span><span class="res"><b>−1.1%</b> a year behind simply holding the S&amp;P 500.</span><span class="v"><span class="chip fail">FAILED</span></span></div>
+    <div class="rad vis"><span class="nr">05</span><h3>“Fed day” drift</h3><span class="mkt">S&amp;P 500 · 1994–2026</span><span class="res"><b>+0.31%</b> per meeting before it was published, <b>+0.04%</b> after.</span><span class="v"><span class="chip fail">FAILED</span></span></div>
+    <div class="rad vis"><span class="nr">06</span><h3>200-day trend rule</h3><span class="mkt">SPY · daily · 1993–2026</span><span class="res">Worst fall <b>−55% → −24%</b>, but return <b>10.5% → 8.1%</b> a year.</span><span class="v"><span class="chip mix">TRADE-OFF</span></span></div>
+    <div class="rad vis"><span class="nr">07</span><h3>Month-end rebalancing</h3><span class="mkt">US stocks vs bonds · monthly</span><span class="res"><b>+0.54%</b> per month, above the luck check, both halves positive.</span><span class="v"><span class="chip pass">PASSED</span></span></div>
+  </div>
+  <div class="oppsum">
+    <div class="vis"><b>15+</b><span>pre-registered strategy tests</span></div>
+    <div class="vis"><b>1</b><span>clearly passed. A live paper test comes next</span></div>
+    <div class="vis"><b>0</b><span>parameters tuned after seeing a result</span></div>
+  </div>
+  <p class="fotnote">Results are historical and specific to the exact rules tested. A passed test is not a promise that something will keep working.</p>
+</div></section>
+
+<section id="how"><div class="wrap prosess">
+  <div class="klistre vis"><span class="etikett">How it works</span><h2>From a screenshot to a <em>verdict.</em></h2><p>You don't need to code anything. A TikTok link, a course PDF or a description in your own words is enough to start.</p><a href="#order" class="btn btn-ink" style="margin-top:30px">Start a test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div>
+    <div class="steg vis"><span class="n">01</span><div><h3>You send the strategy</h3><p>Rules, screenshots, a video or a post. Tell me what it claims, if anything.</p></div></div>
+    <div class="steg vis"><span class="n">02</span><div><h3>I write the rules out exactly</h3><p>Every entry, exit, stop and target in plain words. You confirm before anything runs, so there's no “that's not how it works” later.</p><div class="smaa"><span>entry</span><span>exit</span><span>stop</span><span>target</span><span>costs</span></div></div></div>
+    <div class="steg vis"><span class="n">03</span><div><h3>Pass criteria fixed in advance</h3><p>What counts as a pass is written down before I see a single result. Nothing gets tweaked to make it look better.</p></div></div>
+    <div class="steg vis"><span class="n">04</span><div><h3>Test on real data</h3><p>Years of historical prices. Each trade only uses data that existed at that moment. I spot-check trades by hand.</p><div class="smaa"><span>no look-ahead</span><span>conservative fills</span><span>3 trades checked by hand</span></div></div></div>
+    <div class="steg vis"><span class="n">05</span><div><h3>You get the report</h3><p>A PDF with the verdict on page one, then all the numbers behind it. Questions about it are included.</p></div></div>
+  </div>
+</div></section>
+
+<section class="rapport"><div class="wrap grid">
+  <div class="vis"><span class="etikett">The report</span><h2>Verdict first.<br><em>Then the proof.</em></h2>
+    <ul>
+      <li><i>01</i><span><b>PASSED or FAILED</b> on page one, in one sentence.</span></li>
+      <li><i>02</i><span><b>Win rate, profit per trade, worst drawdown</b> after costs.</span></li>
+      <li><i>03</i><span><b>What $10,000 became</b>, with the full account curve.</span></li>
+      <li><i>04</i><span><b>Year by year</b>, to see if it only worked once.</span></li>
+      <li><i>05</i><span><b>Luck check</b>: the same trades with a coin-flip direction.</span></li>
+      <li><i>06</i><span><b>Why it worked or didn't</b>, in plain English.</span></li>
+    </ul>
+    <a href="sample-report.pdf" class="btn btn-ink" data-cur="OPEN">Open the sample report <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <a class="vifte vis" href="sample-report.pdf" data-cur="OPEN" aria-label="Open sample report">
+    <img src="assets/rep-1.png" alt="Sample report page 1"><img src="assets/rep-2.png" alt="Sample report page 2"><img src="assets/rep-3.png" alt="Sample report page 3">
+  </a>
+</div></section>
+
+<section id="services"><div class="wrap">
+  <div class="seksjonstopp vis"><div><span class="etikett">Services</span><h2>Test it. Or test it<br>and <em>improve it.</em></h2></div><p>Fixed prices, no subscription. You confirm the rules before you pay for the test to start.</p></div>
+  <div class="tjenester">
+    <div class="tj vis"><div class="hode"><h3>Quick Check</h3></div>
+      <div class="pris">$49</div><p class="kort-tekst">Does it make money at all? A fast, honest answer for simple strategies on daily data.</p>
+      <ul><li>1 strategy, daily data</li><li>Stocks, ETFs or crypto</li><li>Win rate, profit, drawdown</li><li>Year-by-year results</li><li class="nei">Luck check</li><li>Delivered in 5 working days</li></ul>
+      <a href="#order" class="btn btn-ghost" data-valg="quick">Choose Quick Check</a></div>
+    <div class="tj hoved vis"><div class="hode"><h3>Full Report</h3><span class="merke">MOST CHOSEN</span></div>
+      <div class="pris">$129</div><p class="kort-tekst">The complete test, including intraday strategies and the luck check that separates edge from chance.</p>
+      <ul><li>1 strategy, daily or intraday</li><li>Up to 3 variants (e.g. stop sizes)</li><li>Win rate, profit, drawdown</li><li>Year-by-year results</li><li>Luck check (placebo)</li><li>Delivered in 7 working days</li></ul>
+      <a href="#order" class="btn btn-lys" data-valg="full">Choose Full Report</a></div>
+    <div class="tj forb vis"><div class="hode"><h3>Improvement</h3><span class="merke">NEW</span></div>
+      <div class="pris">$249<small>incl. Full Report</small></div><p class="kort-tekst">Find out where your strategy loses money, test fixes, and keep only what holds up on data it never saw.</p>
+      <ul><li>Everything in Full Report</li><li>Where it loses: time, market, side, costs</li><li>Up to 5 changes tested</li><li>Checked on untouched later years</li><li>Before / after comparison</li><li>Delivered in 10 working days</li></ul>
+      <a href="#order" class="btn btn-red" data-valg="improve">Choose Improvement</a></div>
+  </div>
+
+  <div class="forbedring">
+    <div class="vis"><span class="etikett">Strategy improvement</span><h2>Better on paper is easy. <em>Better on new data</em> is the test.</h2>
+      <p>Anyone can tweak a strategy until the past looks perfect. That's curve-fitting, and it usually falls apart live. So every change I test is developed on the earlier years only, and then judged once on later years that were locked away the whole time.</p>
+      <p>Changes can be your own ideas, or ones I suggest from the diagnosis: filters for time of day or market condition, better exits, avoiding the trades that cost the most.</p>
+      <div class="advarsel">Honest outcome, either way. Some strategies can't be fixed. If no change survives the untouched years, that's what the report says, and you've saved yourself from trading a fitted illusion.</div>
+    </div>
+    <div class="tidslinje vis">
+      <h4>How a change earns its place</h4>
+      <div class="tl-bar"><div class="tl-a">BUILD &amp; TEST CHANGES<br>earlier years</div><div class="tl-b">LOCKED<br>later years</div></div>
+      <div class="tl-akse"><span>start of data</span><span style="display:flex;justify-content:space-between"><span>cut-off</span><span>today</span></span></div>
+      <div class="tl-steg">
+        <div><b>1</b><span>Diagnose: where and when does it lose money?</span></div>
+        <div><b>2</b><span>Write up to 5 changes down before testing them.</span></div>
+        <div><b>3</b><span>Test them on the earlier years only.</span></div>
+        <div><b>4</b><span>Run the best version once on the locked years. No second tries.</span></div>
+      </div>
+      <div class="utfall"><div><b>It holds up</b>You get the improved rules and the before/after numbers.</div><div><b>It doesn't</b>You get proof, and you keep your money.</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="seksjonstopp vis"><div><span class="etikett">Principles</span><h2>Why you can <em>trust the result.</em></h2></div></div>
+  <div class="prinsipper">
+    <div class="pr vis"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div><h3>No horse in the race</h3><p>I don't sell strategies, signals or courses. A failed test costs me nothing.</p></div>
+    <div class="pr vis"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div><h3>Written down first</h3><p>Rules and pass criteria are fixed before any result. Nothing is tuned afterwards.</p></div>
+    <div class="pr vis"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div><h3>No peeking ahead</h3><p>Every trade only uses information that existed at that moment. The most common backtest error, checked every time.</p></div>
+    <div class="pr vis"><div class="ikon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></div><h3>A luck check</h3><p>The same trades with a coin-flip direction. If chance does as well, there's no edge.</p></div>
+  </div>
+  <div class="ikke vis">
+    <h3>What I don't do.</h3>
+    <ul><li>Tell you what to buy, sell, or whether to trade at all</li><li>Run or manage trades or accounts for you</li><li>Test strategies built on leverage or margin</li><li>Promise future results, even for a strategy that passed</li><li>Sell your strategy or share it without permission</li><li>Tune numbers until the past looks good</li></ul>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:20px"><div class="wrap faq">
+  <div class="vis"><span class="etikett">FAQ</span><h2>Questions, <em>answered.</em></h2><p style="color:var(--ink2);margin:22px 0 26px;max-width:360px">Something else on your mind? Send me a DM, no order needed.</p><a href="#ask" class="btn btn-ghost">Ask a question <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="vis">
+    <details><summary>Do I need to know how to code?<i>+</i></summary><p>No. Send the rules in your own words, a screenshot, a course PDF or a link to a video. I write them out exactly and you confirm before the test starts.</p></details>
+    <details><summary>What if the rules are vague, like “wait for confirmation”?<i>+</i></summary><p>I turn each vague part into a precise rule and show you. If something truly can't be defined without judgment, I tell you before you pay, and we decide together what to test.</p></details>
+    <details><summary>Which markets can you test?<i>+</i></summary><p>US stocks and ETFs, major crypto, and Nasdaq intraday data. Other markets are possible if the historical data is available; I'll confirm before you pay.</p></details>
+    <details><summary>Is this financial advice?<i>+</i></summary><p>No. The report describes how a set of rules performed on historical data. It doesn't consider your situation and doesn't tell you to trade anything.</p></details>
+    <details><summary>Can “Improvement” guarantee a better strategy?<i>+</i></summary><p>No, and be wary of anyone who says they can. Changes only count if they hold up on years that were locked away during testing. Sometimes nothing does, and the report says so.</p></details>
+    <details><summary>Will you share my strategy?<i>+</i></summary><p>Never without your written permission. With permission, I may make an anonymous video about the result on my channel.</p></details>
+    <details><summary>What if you can't test it?<i>+</i></summary><p>You get a full refund.</p></details>
+  </div>
+</div></section>
+
+
+<section id="ask" style="padding-top:0"><div class="wrap">
+  <div class="spor-boks">
+    <div class="vis"><span class="etikett">Ask a question</span><h2>Didn't find your answer? <em>Just ask.</em></h2>
+      <p class="ingress">Not sure if your strategy can be tested, which package fits, or what the results would even mean? Send me a DM on TikTok. No order needed.</p>
+      <ul class="lover"><li>Answered by the person who runs the tests, not a bot</li><li>Usually within 2 working days</li><li>No sales emails afterwards</li></ul>
+    </div>
+    <div class="vis dmkort lys">
+      <div class="lysfelt"><label class="tit">Send me a DM on TikTok. For example:</label></div>
+      <div class="mal" id="mal-q">Hi! Quick question: my strategy buys when the 20-day average crosses above the 50-day on Bitcoin, with a trailing stop. Can you test that on 4-hour data?</div>
+      <div class="knapper"><a class="btn btn-ink" href="https://www.tiktok.com/@nobodytaughtyou.money" target="_blank" rel="noopener"><svg class="tt" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1c-1.5.1-2.8-.4-4-1.2v6.2c0 3.6-2.6 6.1-6 6.1-3.3 0-5.8-2.6-5.8-5.8 0-3.5 3-6.1 6.6-5.7v3.2c-1.7-.4-3.3.8-3.3 2.5 0 1.4 1.1 2.6 2.6 2.6 1.6 0 2.7-1.1 2.7-3V3h3.2z"/></svg> DM @nobodytaughtyou.money</a><button class="btn btn-ghost" data-kopi="mal-q" type="button">Copy example</button><span class="kopiert">Copied</span></div>
+      <p class="liten" style="color:var(--mute)">General questions only: I can't give personal financial advice.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="order"><div class="wrap">
+  <div class="bestill">
+    <div class="venstre vis"><span class="etikett">Order</span><h2>Test your strategy <em>before</em> your money does.</h2><p>Orders go through TikTok DMs for now. Send the strategy and I'll reply with the written-out rules to confirm.</p>
+      <ol><li>DM the strategy on TikTok</li><li>Confirm the written-out rules</li><li>Pay and the test starts</li><li>Receive the report</li></ol></div>
+    <div class="vis dmkort">
+      <div class="felt"><label>Copy this, fill it in, and send it as a DM on TikTok:</label></div>
+      <div class="mal" id="mal-o">Hi! I'd like a backtest.
+Package: Quick Check / Full Report / Improvement
+Market: (e.g. QQQ, SPY, Bitcoin)
+Rules: (entry, exit, stop, target, in your own words or a link)
+The source claims: (e.g. 91% win rate)</div>
+      <div class="knapper"><button class="btn btn-lys" data-kopi="mal-o" type="button">Copy message</button><a class="btn btn-red" href="https://www.tiktok.com/@nobodytaughtyou.money" target="_blank" rel="noopener"><svg class="tt" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1c-1.5.1-2.8-.4-4-1.2v6.2c0 3.6-2.6 6.1-6 6.1-3.3 0-5.8-2.6-5.8-5.8 0-3.5 3-6.1 6.6-5.7v3.2c-1.7-.4-3.3.8-3.3 2.5 0 1.4 1.1 2.6 2.6 2.6 1.6 0 2.7-1.1 2.7-3V3h3.2z"/></svg> Open TikTok and DM</a><span class="kopiert">Copied</span></div>
+      <p class="liten">No payment now. You'll get the written-out rules back to confirm, and only pay once they're right. Full refund if I can't test it.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="in"><a href="#" class="logo"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#121311"/><path d="M6 11 L12 10 L17 16 L22 15 L30 27" fill="none" stroke="#e2533a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nobody Taught You<small>Strategy backtests</small></span></a>
+  <p><a href="https://www.tiktok.com/@nobodytaughtyou.money" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">TikTok: @nobodytaughtyou.money</a><br><br>Historical tests only. Past results do not predict future results. Nothing on this site or in any report is financial advice or a recommendation to buy, sell or trade anything, and none of it considers your personal situation.</p></div>
+  <div class="stor-logo">Test it <em>first.</em></div>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const redusert=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.addEventListener('load',()=>{
+  setTimeout(()=>{$('#laster').classList.add('ut');document.body.classList.remove('laster');
+    setTimeout(()=>document.body.classList.add('klar'),250)},redusert?0:2100);
+});
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inn');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px'});
+$$('.vis').forEach((el,i)=>{el.style.transitionDelay=(el.parentElement.children.length>2?(Array.from(el.parentElement.children).indexOf(el)%4)*.08:0)+'s';io.observe(el)});
+// nav + progress
+let sist=0;const nav=$('#nav'),prog=$('#prog');let inView=false;const synlig=new Set();const ob=new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?synlig.add(x.target):synlig.delete(x.target));inView=synlig.size>0;if(inView)document.getElementById('flyt').classList.remove('vis-knapp')},{threshold:.05});['ask','order'].forEach(i=>ob.observe(document.getElementById(i)));
+addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('fast',y>40);nav.classList.toggle('skjul',y>sist&&y>500&&!document.body.classList.contains('mopen'));sist=y;
+  document.getElementById('flyt').classList.toggle('vis-knapp',y>900&&!inView);prog.style.transform=`scaleX(${y/(document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
+// burger
+$('.burger').onclick=()=>document.body.classList.toggle('mopen');
+$$('#mmeny a').forEach(a=>a.onclick=()=>document.body.classList.remove('mopen'));
+// package buttons preselect
+$$('[data-valg]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector(`input[value="${b.dataset.valg}"]`);if(r)r.checked=true}));
+// copy templates
+$$('[data-kopi]').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.kopi).innerText;try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.kopi));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}const k=b.parentElement.querySelector('.kopiert');k.classList.add('ja');setTimeout(()=>k.classList.remove('ja'),1800)}));
+// cursor
+if(matchMedia('(hover:hover)').matches){const c=$('.cur'),c2=$('.cur2'),t=c2.querySelector('span');let x=0,y=0,x2=0,y2=0;
+  addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;c.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
+  (function f(){x2+=(x-x2)*.16;y2+=(y-y2)*.16;c2.style.transform=`translate(${x2}px,${y2}px) translate(-50%,-50%)`;requestAnimationFrame(f)})();
+  $$('[data-cur]').forEach(el=>{el.addEventListener('mouseenter',()=>{t.textContent=el.dataset.cur;c2.classList.add('stor')});el.addEventListener('mouseleave',()=>c2.classList.remove('stor'))});
+  $$('a:not([data-cur]),button,summary,label').forEach(el=>{el.addEventListener('mouseenter',()=>c2.classList.add('lenke'));el.addEventListener('mouseleave',()=>c2.classList.remove('lenke'))});
+}
+</script>
+</body>
+</html>
