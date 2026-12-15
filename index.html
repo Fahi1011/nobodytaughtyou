@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nobody Taught You — Independent Strategy Backtests</title>
-<meta name="description" content="Send the rules of any trading strategy. Get an honest, pre-registered backtest with costs, a luck check and a clear verdict. Optional strategy improvement, verified on untouched data.">
+<meta name="description" content="Send the rules of any trading strategy. Get an honest, pre-registered backtest with costs, a luck check and a clear verdict. Bots built only for strategies that pass. Optional strategy improvement, verified on untouched data.">
 <meta name="theme-color" content="#121311">
 <meta property="og:title" content="Test it before you trade it · Nobody Taught You">
 <meta property="og:description" content="Honest, pre-registered backtests of any trading strategy. Costs included, a luck check, and a clear verdict.">
@@ -196,6 +196,30 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(38px,5vw,68px);line-
 .vifte:hover img:nth-child(1){transform:rotate(-11deg) translateX(-30px)}
 .vifte:hover img:nth-child(3){transform:rotate(12deg) translateX(30px)}
 
+
+/* bots */
+.boter{display:grid;grid-template-columns:1.15fr .85fr;gap:70px;align-items:start}
+.boter .ingress{color:#a9a69c;margin-top:22px;max-width:520px}
+.boter .bsteg{margin-top:38px;border-top:1px solid var(--dline)}
+.boter .bsteg div{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--dline)}
+.boter .bsteg b{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1;color:var(--red2)}
+.boter .bsteg h4{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:4px}
+.boter .bsteg p{color:#a9a69c;font-size:15px}
+.boter .trygg{margin-top:30px;padding:18px 20px;border-left:3px solid var(--green2);background:rgba(53,194,122,.07);border-radius:0 12px 12px 0;font-size:15px;color:#cfcabe}
+.botkort{border:1px solid var(--dline);border-radius:28px;padding:34px 30px;background:#1a1b18;position:sticky;top:110px}
+.botkort h3{font-family:var(--serif);font-weight:400;font-size:28px}
+.botkort .pris{font-family:var(--serif);font-weight:300;font-size:70px;line-height:1;letter-spacing:-.04em;margin:22px 0 6px}
+.botkort .pris small{font:500 14px var(--sans);letter-spacing:0;color:#8f8c82;margin-right:8px;vertical-align:middle}
+.botkort .krav{font:500 12px var(--mono);color:var(--red2);letter-spacing:.06em}
+.botkort ul{list-style:none;margin:22px 0 30px}
+.botkort li{padding:10px 0;border-top:1px solid var(--dline);font-size:15px;display:flex;gap:10px;color:#e3dfd5}
+.botkort li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green2);margin-top:9px;flex:none}
+.botkort .btn{justify-content:center;width:100%}
+.pilot{display:flex;gap:18px;align-items:center;justify-content:space-between;border:1px dashed rgba(226,83,58,.55);background:rgba(226,83,58,.06);border-radius:20px;padding:20px 26px;margin-bottom:40px}
+.pilot p{color:var(--ink2);font-size:15px}.pilot b{color:var(--ink)}
+.samtykke.pil span{color:#e3dfd5}
+@media (max-width:900px){.boter{grid-template-columns:1fr;gap:44px}.botkort{position:static}.pilot{flex-direction:column;align-items:flex-start}}
+
 /* services */
 .tjenester{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .tj{border:1px solid var(--line);border-radius:28px;padding:34px 30px;display:flex;flex-direction:column;background:var(--paper);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
@@ -267,7 +291,7 @@ details p{color:var(--ink2);margin-top:14px;max-width:640px}
 .bestill .venstre li{counter-increment:s;display:flex;gap:14px;color:#cfcabe;font-size:15px}
 .bestill .venstre li:before{content:counter(s,decimal-leading-zero);font:600 12px var(--mono);color:var(--red2);padding-top:3px}
 form{display:grid;gap:18px}
-.valg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.valg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .valg label{border:1px solid var(--dline);border-radius:16px;padding:16px;cursor:pointer;transition:border-color .3s,background .3s}
 .valg input{position:absolute;opacity:0;pointer-events:none}
 .valg b{display:block;font-family:var(--serif);font-weight:400;font-size:18px}
@@ -368,10 +392,10 @@ button[disabled]{opacity:.6;cursor:wait}
     <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#121311"/><path d="M6 11 L12 10 L17 16 L22 15 L30 27" fill="none" stroke="#e2533a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Nobody Taught You<small>Strategy backtests</small></span>
   </a>
-  <div class="menu"><a href="#tests">Tests</a><a href="#how">How it works</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="#ask">Ask</a></div>
+  <div class="menu"><a href="#tests">Tests</a><a href="#how">How it works</a><a href="#services">Services</a><a href="#bots">Bots</a><a href="#faq">FAQ</a><a href="#ask">Ask</a></div>
   <div class="navh"><a href="#order" class="btn btn-ink">Test my strategy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="burger" aria-label="Menu"><i></i><i></i></button></div>
 </div></nav>
-<div id="mmeny"><div><a class="st" href="#tests"><span>01</span>Tests</a><a class="st" href="#how"><span>02</span>How it works</a><a class="st" href="#services"><span>03</span>Services</a><a class="st" href="#faq"><span>04</span>FAQ</a><a class="st" href="#ask"><span>05</span>Ask a question</a><a class="st" href="#order"><span>06</span>Order</a></div><p class="liten">Not financial advice. Historical tests only.</p></div>
+<div id="mmeny"><div><a class="st" href="#tests"><span>01</span>Tests</a><a class="st" href="#how"><span>02</span>How it works</a><a class="st" href="#services"><span>03</span>Services</a><a class="st" href="#bots"><span>04</span>Bots</a><a class="st" href="#faq"><span>05</span>FAQ</a><a class="st" href="#ask"><span>06</span>Ask a question</a><a class="st" href="#order"><span>07</span>Order</a></div><p class="liten">Not financial advice. Historical tests only.</p></div>
 
 <header class="hero"><div class="wrap">
   <div class="grid">
@@ -466,19 +490,20 @@ button[disabled]{opacity:.6;cursor:wait}
 
 <section id="services"><div class="wrap">
   <div class="seksjonstopp vis"><div><span class="etikett">Services</span><h2>Test it. Or test it<br>and <em>improve it.</em></h2></div><p>Fixed prices, no subscription. You confirm the rules before you pay for the test to start.</p></div>
+  <div class="pilot vis"><p><b>Founding pilot: 5 free Full Reports.</b> In return, I may make an anonymous video about the result. Tick “free pilot” in the order form.</p><a href="#order" class="btn btn-ink" data-pilot>Apply for a free spot</a></div>
   <div class="tjenester">
     <div class="tj vis"><div class="hode"><h3>Quick Check</h3></div>
       <div class="pris">$49</div><p class="kort-tekst">Does it make money at all? A fast, honest answer for simple strategies on daily data.</p>
       <ul><li>1 strategy, daily data</li><li>Stocks, ETFs or crypto</li><li>Win rate, profit, drawdown</li><li>Year-by-year results</li><li class="nei">Luck check</li><li>Delivered in 5 working days</li></ul>
-      <a href="#order" class="btn btn-ghost" data-valg="quick">Choose Quick Check</a></div>
+      <a href="#order" class="btn btn-ghost" data-valg="Quick Check">Choose Quick Check</a></div>
     <div class="tj hoved vis"><div class="hode"><h3>Full Report</h3><span class="merke">MOST CHOSEN</span></div>
       <div class="pris">$129</div><p class="kort-tekst">The complete test, including intraday strategies and the luck check that separates edge from chance.</p>
       <ul><li>1 strategy, daily or intraday</li><li>Up to 3 variants (e.g. stop sizes)</li><li>Win rate, profit, drawdown</li><li>Year-by-year results</li><li>Luck check (placebo)</li><li>Delivered in 7 working days</li></ul>
-      <a href="#order" class="btn btn-lys" data-valg="full">Choose Full Report</a></div>
+      <a href="#order" class="btn btn-lys" data-valg="Full Report">Choose Full Report</a></div>
     <div class="tj forb vis"><div class="hode"><h3>Improvement</h3><span class="merke">NEW</span></div>
       <div class="pris">$249<small>incl. Full Report</small></div><p class="kort-tekst">Find out where your strategy loses money, test fixes, and keep only what holds up on data it never saw.</p>
       <ul><li>Everything in Full Report</li><li>Where it loses: time, market, side, costs</li><li>Up to 5 changes tested</li><li>Checked on untouched later years</li><li>Before / after comparison</li><li>Delivered in 10 working days</li></ul>
-      <a href="#order" class="btn btn-red" data-valg="improve">Choose Improvement</a></div>
+      <a href="#order" class="btn btn-red" data-valg="Improvement">Choose Improvement</a></div>
   </div>
 
   <div class="forbedring">
@@ -502,7 +527,24 @@ button[disabled]{opacity:.6;cursor:wait}
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
+
+<section class="mork" id="bots"><div class="wrap boter">
+  <div class="vis"><span class="etikett">Bot build</span><h2>Passed the test?<br><em>Turn it into a bot.</em></h2>
+    <p class="ingress">Most bot sellers will build anything you pay for. I only build strategies that passed my test first, because automating a losing strategy just loses money faster.</p>
+    <div class="bsteg">
+      <div><b>1</b><span><h4>It passes a test</h4><p>A Full Report or Improvement verdict of “passed” comes first. No pass, no bot, and I'll tell you why.</p></span></div>
+      <div><b>2</b><span><h4>Built on the tested rules</h4><p>The bot uses the same rule code as your backtest, so what runs live is exactly what was tested.</p></span></div>
+      <div><b>3</b><span><h4>Two weeks on paper</h4><p>It trades a paper account first. You get a trade-by-trade comparison against what the backtest would have done.</p></span></div>
+      <div><b>4</b><span><h4>You switch it on</h4><p>When you're happy, you run it on your own account. You own the code.</p></span></div>
+    </div>
+    <div class="trygg"><b>Your money never touches me.</b> The bot runs on your computer or your own server, with your own API keys. I never see your keys, never hold funds, and never decide trades: it follows your confirmed rules and nothing else.</div>
+  </div>
+  <div class="botkort vis"><h3>Bot Build</h3><div class="pris"><small>from</small>$399</div><div class="krav">REQUIRES A PASSED TEST · FIXED QUOTE FIRST</div>
+    <ul><li>Your confirmed rules as a Python bot</li><li>Brokers and exchanges with an API, e.g. Alpaca, Interactive Brokers, Binance</li><li>2 weeks of paper trading + comparison report</li><li>Step-by-step setup guide</li><li>30 days of bug fixes</li><li>You own the code</li></ul>
+    <a href="#order" class="btn btn-red" data-valg="Bot build">Ask for a bot quote</a></div>
+</div></section>
+
+<section><div class="wrap">
   <div class="seksjonstopp vis"><div><span class="etikett">Principles</span><h2>Why you can <em>trust the result.</em></h2></div></div>
   <div class="prinsipper">
     <div class="pr vis"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div><h3>No horse in the race</h3><p>I don't sell strategies, signals or courses. A failed test costs me nothing.</p></div>
@@ -512,7 +554,7 @@ button[disabled]{opacity:.6;cursor:wait}
   </div>
   <div class="ikke vis">
     <h3>What I don't do.</h3>
-    <ul><li>Tell you what to buy, sell, or whether to trade at all</li><li>Run or manage trades or accounts for you</li><li>Test strategies built on leverage or margin</li><li>Promise future results, even for a strategy that passed</li><li>Sell your strategy or share it without permission</li><li>Tune numbers until the past looks good</li></ul>
+    <ul><li>Tell you what to buy, sell, or whether to trade at all</li><li>Hold your money or API keys, or place trades for you</li><li>Test strategies built on leverage or margin</li><li>Promise future results, even for a strategy that passed</li><li>Sell your strategy or share it without permission</li><li>Build a bot for a strategy that failed its test</li><li>Tune numbers until the past looks good</li></ul>
   </div>
 </div></section>
 
@@ -525,6 +567,8 @@ button[disabled]{opacity:.6;cursor:wait}
     <details><summary>Is this financial advice?<i>+</i></summary><p>No. The report describes how a set of rules performed on historical data. It doesn't consider your situation and doesn't tell you to trade anything.</p></details>
     <details><summary>Can “Improvement” guarantee a better strategy?<i>+</i></summary><p>No, and be wary of anyone who says they can. Changes only count if they hold up on years that were locked away during testing. Sometimes nothing does, and the report says so.</p></details>
     <details><summary>Will you share my strategy?<i>+</i></summary><p>Never without your written permission. With permission, I may make an anonymous video about the result on my channel.</p></details>
+    <details><summary>Can the bot guarantee profits?<i>+</i></summary><p>No. A bot only removes the human from following the rules. It makes the strategy consistent, not profitable. Markets change, and a strategy that passed on past data can still lose.</p></details>
+    <details><summary>Do you get access to my account or money?<i>+</i></summary><p>No. The bot runs on your own computer or server and you enter your own API keys. I never see them. Tip: create keys with trading only, never withdrawals.</p></details>
     <details><summary>What if you can't test it?<i>+</i></summary><p>You get a full refund.</p></details>
   </div>
 </div></section>
@@ -563,7 +607,7 @@ button[disabled]{opacity:.6;cursor:wait}
 
 <section id="order"><div class="wrap">
   <div class="bestill">
-    <div class="venstre vis"><span class="etikett">Order</span><h2>Test your strategy <em>before</em> your money does.</h2><p>Fill in the form or send a DM on TikTok. I'll reply with the written-out rules to confirm before the test starts.</p>
+    <div class="venstre vis"><span class="etikett">Order</span><h2>Test your strategy <em>before</em> your money does.</h2><p>Fill in the form or send a DM on TikTok. I'll reply with the written-out rules to confirm before the test starts. Want a bot? Send the strategy the same way: it gets tested first.</p>
       <ol><li>Send the strategy (form or DM)</li><li>Confirm the written-out rules</li><li>Pay and the test starts</li><li>Receive the report</li></ol></div>
     <div class="vis">
       <form class="fs" data-fs action="https://formspree.io/f/moewdpza" method="POST">
@@ -573,10 +617,12 @@ button[disabled]{opacity:.6;cursor:wait}
             <label><input type="radio" name="package" value="Quick Check ($49)"><b>Quick Check</b><span>$49</span></label>
             <label><input type="radio" name="package" value="Full Report ($129)" checked><b>Full Report</b><span>$129</span></label>
             <label><input type="radio" name="package" value="Improvement ($249)"><b>Improvement</b><span>$249</span></label>
+            <label><input type="radio" name="package" value="Bot build (quote, from $399)"><b>Bot build</b><span>from $399</span></label>
           </div>
           <div class="to"><div class="felt"><label for="om">Market</label><input id="om" name="market" required placeholder="e.g. SPY, QQQ, Nasdaq futures, Bitcoin"></div><div class="felt"><label for="oc">What does the source claim? (optional)</label><input id="oc" name="claim" placeholder="e.g. 91% win rate"></div></div>
           <div class="felt"><label for="or">The rules: entry, exit, stop, target</label><textarea id="or" name="rules" required placeholder="In your own words is fine. Links to the video, post or course are welcome."></textarea></div>
           <div class="felt"><label for="oe">Email for the report</label><input id="oe" type="email" name="email" required placeholder="you@example.com"></div>
+          <label class="samtykke pil"><input type="checkbox" name="free_pilot" value="yes"><span>Apply for a free pilot spot (5 total, Full Report only). You may make an anonymous video about the result.</span></label>
           <label class="samtykke"><input type="checkbox" name="understands_not_advice" value="yes" required><span>I understand this is a historical test, not financial advice, and that past results don't predict future results.</span></label>
           <button class="btn btn-red" style="justify-content:center">Send for review <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <p class="liten">No payment now. You'll get the written-out rules back to confirm, and only pay once they're right, by card through a secure Stripe link. Full refund if I can't test it. <a href="privacy.html" style="color:inherit;text-underline-offset:3px">Privacy</a>.</p>
@@ -614,7 +660,8 @@ addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('fast',y>40)
 $('.burger').onclick=()=>document.body.classList.toggle('mopen');
 $$('#mmeny a').forEach(a=>a.onclick=()=>document.body.classList.remove('mopen'));
 // package buttons preselect
-$$('[data-valg]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector(`input[value="${b.dataset.valg}"]`);if(r)r.checked=true}));
+$$('[data-valg]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector(`input[name="package"][value^="${b.dataset.valg}"]`);if(r)r.checked=true}));
+$$('[data-pilot]').forEach(b=>b.addEventListener('click',()=>{const c=document.querySelector('input[name="free_pilot"]'),r=document.querySelector('input[name="package"][value^="Full Report"]');if(c)c.checked=true;if(r)r.checked=true}));
 // forms -> Formspree
 $$('form[data-fs]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;f.classList.remove('err');
   try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});if(!r.ok)throw 0;f.classList.add('ok');f.reset()}catch(x){f.classList.add('err')}b.disabled=false}));
