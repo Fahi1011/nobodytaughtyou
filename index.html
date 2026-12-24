@@ -84,7 +84,7 @@ nav .in{display:flex;align-items:center;justify-content:space-between;height:76p
 .burger i:first-child{top:20px}.burger i:last-child{top:27px}
 .mopen .burger i:first-child{transform:translateY(3.5px) rotate(45deg)}
 .mopen .burger i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
-#mmeny{position:fixed;inset:0;z-index:190;background:var(--ink);color:var(--paper);padding:150px 7vw 40px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at calc(100% - 50px) 50px);transition:clip-path .8s var(--ease2)}
+#mmeny{position:fixed;inset:0;z-index:190;background:var(--ink);color:var(--paper);padding:100px 7vw 28px;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at calc(100% - 50px) 50px);transition:clip-path .8s var(--ease2)}
 .mopen #mmeny{clip-path:circle(150% at calc(100% - 50px) 50px)}
 #mmeny a.st{display:block;font-family:var(--serif);font-weight:300;font-size:42px;line-height:1.25;border-bottom:1px solid #2b2c28;padding:8px 0}
 #mmeny a.st span{font:500 12px var(--mono);color:var(--red2);margin-right:14px;vertical-align:middle}
@@ -360,6 +360,8 @@ button[disabled]{opacity:.6;cursor:wait}
 .flytknapp{position:fixed;right:24px;bottom:24px;z-index:150;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:100px;padding:14px 20px 14px 16px;font-size:15px;font-weight:500;box-shadow:0 20px 40px -15px rgba(0,0,0,.45);transform:translateY(120px);transition:transform .6s var(--ease),background .3s}
 .flytknapp.vis-knapp{transform:none}.flytknapp:hover{background:var(--red)}
 .flytknapp i{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-style:normal;font-family:var(--serif);font-size:17px}
+.menu a,nav .btn,.logo{white-space:nowrap}
+@media(max-width:1180px){.menu{display:none}.burger{display:block}.navh{display:flex;align-items:center;gap:12px}}
 @media(max-width:1000px){.spor-boks{grid-template-columns:1fr;gap:36px;padding:36px 22px;border-radius:28px}.flytknapp{right:14px;bottom:14px}}
 @media(max-width:1000px){
   .menu,.navh .btn{display:none}.burger{display:block}
@@ -392,10 +394,10 @@ button[disabled]{opacity:.6;cursor:wait}
     <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#121311"/><path d="M6 11 L12 10 L17 16 L22 15 L30 27" fill="none" stroke="#e2533a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Nobody Taught You<small>Strategy backtests</small></span>
   </a>
-  <div class="menu"><a href="#tests">Tests</a><a href="#how">How it works</a><a href="#services">Services</a><a href="#bots">Bots</a><a href="#faq">FAQ</a><a href="#ask">Ask</a></div>
+  <div class="menu"><a href="#tests">Tests</a><a href="examples.html">Examples</a><a href="#how">How it works</a><a href="#services">Services</a><a href="#bots">Bots</a><a href="#faq">FAQ</a><a href="#ask">Ask</a></div>
   <div class="navh"><a href="#order" class="btn btn-ink">Test my strategy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="burger" aria-label="Menu"><i></i><i></i></button></div>
 </div></nav>
-<div id="mmeny"><div><a class="st" href="#tests"><span>01</span>Tests</a><a class="st" href="#how"><span>02</span>How it works</a><a class="st" href="#services"><span>03</span>Services</a><a class="st" href="#bots"><span>04</span>Bots</a><a class="st" href="#faq"><span>05</span>FAQ</a><a class="st" href="#ask"><span>06</span>Ask a question</a><a class="st" href="#order"><span>07</span>Order</a></div><p class="liten">Not financial advice. Historical tests only.</p></div>
+<div id="mmeny"><div><a class="st" href="#tests"><span>01</span>Tests</a><a class="st" href="examples.html"><span>02</span>Examples</a><a class="st" href="#how"><span>03</span>How it works</a><a class="st" href="#services"><span>04</span>Services</a><a class="st" href="#bots"><span>05</span>Bots</a><a class="st" href="#faq"><span>06</span>FAQ</a><a class="st" href="#ask"><span>07</span>Ask a question</a><a class="st" href="#order"><span>08</span>Order</a></div><p class="liten">Not financial advice. Historical tests only.</p></div>
 
 <header class="hero"><div class="wrap">
   <div class="grid">
